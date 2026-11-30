@@ -21,7 +21,7 @@
 // =======================================================
 // Guard: skip main-page boot if running on /watchface page
 // =======================================================
-if (location.pathname.endsWith('watchface.html')) {
+if (/\/watchface(\.html)?$/.test(location.pathname)) {
   // Minimal exports needed by watchface.js
   window.storedTimezone = function() { try { return localStorage.getItem('marketClock.timezone') || 'device'; } catch { return 'device'; } };
   window.storedTheme = function() { try { return localStorage.getItem('marketClock.theme') || 'system'; } catch { return 'system'; } };

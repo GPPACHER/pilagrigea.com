@@ -1,8 +1,8 @@
 /* Chrome behavior around the approved dial: one owner for panel/legend state. */
 'use strict';
 
-// Guard: skip on watchface page
-if (location.pathname.endsWith('watchface.html')) {
+// Guard: skip on watchface page (also matches production clean URL /watchface)
+if (/\/watchface(\.html)?$/.test(location.pathname)) {
 } else {
 (() => {
   const mq = matchMedia('(max-width: 760px)');
