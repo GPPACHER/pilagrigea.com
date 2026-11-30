@@ -3,53 +3,106 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A 24-hour global market clock with trading sessions, volatility windows, and economic events.">
+<meta name="theme-color" content="#0d1117">
 <title>Market Clock</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<button id="legend-toggle" title="Legend (h)" aria-label="Toggle legend">ⓘ</button>
+<a class="skip-link" href="#dial-wrap">Skip to clock</a>
+<header id="app-header">
+  <a class="brand" href="index.html" aria-label="Market Clock home">Market Clock</a>
+  <div class="header-meta">
+    <select id="theme-select" aria-label="Color theme" title="Color theme"></select>
+    <select id="timezone-select" aria-label="Display timezone" title="Display timezone"></select>
+    <span id="ics-status" role="status" aria-live="polite">Loading…</span>
+    <button id="legend-toggle" class="icon-button" type="button" title="Configuration and guide (H)" aria-label="Toggle configuration and guide">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+    <button id="watchface-toggle" class="icon-button" type="button" title="Create Watch Face" aria-label="Create Watch Face">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6l1 4H8l1-4zm-1 16h8l1 4H7l1-4z"/><rect x="6" y="6" width="12" height="12" rx="4"/><path d="M12 9v3l2 1"/></svg>
+    </button>
+  </div>
+</header>
+<div id="panel-backdrop" hidden></div>
 <main id="layout">
-  <section id="legend">
-    <h2>Reading the dial</h2>
-    <div class="lg-item"><span class="lg-dot"></span>
-      <p>Each <b>dot</b> is that venue's current local time on its ring. Bright + halo = in session; dim = closed.</p></div>
-    <div class="lg-item"><span class="lg-overlap"></span>
-      <p>The <b>black track</b> = session overlap — 2+ venues open at once (e.g. LDN∩NYSE 21:30–00:30).</p></div>
-    <div class="lg-item"><span class="lg-att"></span>
-      <p>The <b>yellow track</b> = volatility triggers — funds/algos loading, spreads wide, traps form.
-      <br><b>Bright slots</b> = do-not-trade windows (cash open, stop-runs, FOMC, MOC/close).
-      <br><b>Regular slots</b> = reduced size (reversals, flips, lunch traps, power hour).</p></div>
-    <h3>Asia (+8)</h3>
-    <ul class="lg-slots">
-      <li>08:00–09:00 — Asia open, funds positioning</li>
-      <li class="b">10:00–10:30 — the 10:00 reversal, stop-run / AMD</li>
-      <li>11:30–12:00 — pre-lunch, HK liquidity pulled</li>
-      <li>14:30–15:00 — HK re-open, whipsaw</li>
-      <li>16:00–16:30 — late-Asia fixing</li>
-    </ul>
-    <h3>US session (+8, winter ET)</h3>
-    <ul class="lg-slots">
-      <li class="b">22:30–22:45 — 9:30 ET cash open, funds loading at the bell</li>
-      <li class="b">22:35–22:45 — 9:35 ET first 5-min reversal, stop-run</li>
-      <li>22:50–23:00 — 9:50 ET momentum flip</li>
-      <li>23:10–23:20 — 10:10 ET trap window</li>
-      <li class="b">23:35–23:45 — 10:35 ET late-morning flush</li>
-      <li class="b">03:00–03:15 — 14:00 ET FOMC statement window</li>
-      <li>04:00–04:10 — 15:00 ET power hour starts</li>
-      <li>04:20–04:30 — 15:20 ET</li>
-      <li class="b">04:40–04:50 — 15:40 ET MOC imbalance window</li>
-      <li class="b">04:50–05:00 — 15:50 ET MOC imbalance</li>
-      <li class="b">05:00–05:10 — 16:00 ET close, closing auction</li>
-    </ul>
-    <p class="lg-foot">Yellow = algos loading — size down or wait for the sweep.</p>
+  <section id="legend" class="panel sheet" aria-labelledby="legend-title">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Display</p>
+        <h2 id="legend-title">Reading the dial</h2>
+        <p class="panel-sub">Configure tracks and understand the clock</p>
+      </div>
+    </div>
+    <fieldset id="configuration" class="config-box">
+      <legend>Configuration</legend>
+      <div class="config-head">
+        <p class="config-label">Venue tracks</p>
+        <div class="mini-actions" role="group" aria-label="Venue visibility">
+          <button type="button" id="tracks-all">All</button>
+          <button type="button" id="tracks-none">None</button>
+        </div>
+      </div>
+      <div class="venue-scroll" id="venue-track-options"></div>
+      <div class="config-group">
+        <p class="config-label">Dial tracks</p>
+        <label class="check-row"><input type="checkbox" data-track="attention" checked><span>Volatility track</span></label>
+        <label class="check-row"><input type="checkbox" data-track="dots" checked><span>Venue dots</span></label>
+        <label class="check-row"><input type="checkbox" data-track="labels" checked><span>Venue labels</span></label>
+        <label class="check-row"><input type="checkbox" data-track="dst"><span>DST variant: <span id="dst-label">Winter (EST)</span></span></label>
+      </div>
+      <button type="button" id="watchface-create" class="btn-create-watchface">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6l1 4H8l1-4zm-1 16h8l1 4H7l1-4z"/><rect x="6" y="6" width="12" height="12" rx="4"/></svg>
+        Create Watch Face
+      </button>
+    </fieldset>
+    <div class="guide-section">
+      <h3>How to read it</h3>
+      <div class="lg-item"><span class="lg-dot" aria-hidden="true"></span>
+        <p>Each <b>dot</b> marks a venue’s local time. Bright with a halo means in session; dim means closed.</p></div>
+      <div class="lg-item"><span class="lg-att" aria-hidden="true"></span>
+        <ul class="lg-bullets">
+          <li><b>Yellow track</b> marks recurring volatility windows.</li>
+          <li><b>Bright slots</b> mean stand aside: macro releases, cash open, and closing imbalances.</li>
+          <li><b>Regular slots</b> call for reduced size: session transitions, data clusters, and power hour.</li>
+          <li><b>Dated events</b> such as FOMC, CPI, and NFP appear in Today’s events.</li>
+        </ul>
+      </div>
+    </div>
+    <details class="schedule-details">
+      <summary>Volatility schedule</summary>
+      <h3>Asia · UTC+8</h3>
+      <ul class="lg-slots">
+        <li><time>08:00–09:00</time><span>Asia opens, funds positioning</span></li>
+        <li><time>10:00–10:30</time><span>JPX pre-lunch positioning</span></li>
+        <li><time>11:30–12:00</time><span>JPX re-open, pre-HK lunch</span></li>
+        <li><time>13:00–13:30</time><span>HK/SSE post-lunch re-open</span></li>
+        <li><time>14:30–15:00</time><span>China cash close</span></li>
+        <li><time>16:00–16:30</time><span>Europe opens, HK close</span></li>
+      </ul>
+      <h3>US · UTC+8 winter ET</h3>
+      <ul class="lg-slots">
+        <li class="b"><time>21:30–21:45</time><span>8:30 ET macro data drop</span></li>
+        <li class="b"><time>22:30–23:00</time><span>9:30 ET cash open / opening range</span></li>
+        <li><time>23:00–23:10</time><span>10:00 ET data cluster</span></li>
+        <li><time>04:00–04:30</time><span>15:00 ET power hour starts</span></li>
+        <li class="b"><time>04:40–05:10</time><span>15:40 ET MOC imbalance to close</span></li>
+      </ul>
+      <p class="lg-foot">Bright means wait; regular means smaller size. Faint marks one hour earlier show the summer EDT echo.</p>
+    </details>
   </section>
-  <section id="dial-wrap">
+  <section id="dial-wrap" aria-label="Market clock" tabindex="-1">
     <svg id="dial" viewBox="0 0 600 600" role="img" aria-label="24 hour market clock">
       <defs id="dial-defs">
         <radialGradient id="inset" cx="50%" cy="50%" r="50%">
           <stop offset="82%" stop-color="rgba(0,0,0,0)"/>
           <stop offset="97%" stop-color="rgba(0,0,0,.28)"/>
           <stop offset="100%" stop-color="rgba(0,0,0,.45)"/>
+        </radialGradient>
+        <radialGradient id="inset-light" cx="50%" cy="50%" r="50%">
+          <stop offset="82%" stop-color="rgba(80,60,20,0)"/>
+          <stop offset="97%" stop-color="rgba(80,60,20,.10)"/>
+          <stop offset="100%" stop-color="rgba(80,60,20,.20)"/>
         </radialGradient>
       </defs>
       <circle id="face" cx="300" cy="300" r="298"/>
@@ -61,26 +114,90 @@
       <g id="hands"></g>
     </svg>
   </section>
-  <section id="events">
-    <h2>Today's Events <span id="ics-status"></span></h2>
-    <ul id="event-list"><li class="empty">Loading…</li></ul>
+  <div id="panel-switcher" role="tablist" aria-label="Clock panels">
+    <button id="events-tab" type="button" role="tab" data-panel="events" aria-controls="events" aria-selected="false" tabindex="-1">Events</button>
+    <button id="legend-tab" type="button" role="tab" data-panel="legend" class="active" aria-controls="legend" aria-selected="true">Guide</button>
+  </div>
+  <section id="events" class="panel sheet" aria-labelledby="events-title">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Calendar</p>
+        <h2 id="events-title">Today’s events</h2>
+        <p id="event-summary" class="panel-sub">Loading…</p>
+        <div id="event-filter-chips" class="filter-chips" role="group" aria-label="Event categories">
+          <button type="button" data-filter="all" aria-pressed="false">All</button>
+          <button type="button" data-filter="economic" class="active" aria-pressed="true">Economic</button>
+          <button type="button" data-filter="earnings" aria-pressed="false">Earnings</button>
+          <button type="button" data-filter="preview" aria-pressed="false">Preview</button>
+          <button type="button" data-filter="dividends" aria-pressed="false">Dividends</button>
+        </div>
+      </div>
+    </div>
+    <ul id="event-list" aria-live="polite"><li class="empty">Loading…</li></ul>
   </section>
 </main>
-<section id="season">
+<section id="season" aria-labelledby="season-title">
   <header id="season-head">
-    <h2>Season calendar</h2>
-    <nav id="season-tabs">
-      <button data-tab="preview">Earnings Preview</button>
-      <button data-tab="earnings">Earnings</button>
-      <button data-tab="dividends" class="active">Dividends</button>
-      <button data-tab="economic">Economic</button>
+    <div>
+      <p class="eyebrow">Beyond today</p>
+      <h2 id="season-title">Season calendar</h2>
+      <p class="panel-sub">Earnings, dividends, and macro snapshots</p>
+    </div>
+    <nav id="season-tabs" role="tablist" aria-label="Season calendar tabs">
+      <button id="season-tab-preview" type="button" role="tab" data-tab="preview" aria-controls="season-body" aria-selected="false" tabindex="-1">Earnings Preview</button>
+      <button id="season-tab-earnings" type="button" role="tab" data-tab="earnings" aria-controls="season-body" aria-selected="false" tabindex="-1">Earnings</button>
+      <button id="season-tab-dividends" type="button" role="tab" data-tab="dividends" class="active" aria-controls="season-body" aria-selected="true">Dividends</button>
+      <button id="season-tab-economic" type="button" role="tab" data-tab="economic" aria-controls="season-body" aria-selected="false" tabindex="-1">Economic</button>
     </nav>
     <span id="season-updated"></span>
   </header>
-  <div id="season-body"><p class="season-empty">Loading…</p></div>
+  <div id="season-body" role="tabpanel" aria-labelledby="season-tab-dividends" tabindex="0"><p class="season-empty">Loading…</p></div>
 </section>
-<button id="season-toggle" title="Dividends / earnings / economic calendar">▽ Dividends ▽</button>
+<button id="season-toggle" type="button" aria-controls="season" title="Open season calendar">
+  <span>Browse Dividends</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+</button>
+
+<div id="shortcuts-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title" tabindex="-1" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="modal-content">
+    <header class="modal-header">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <button class="modal-close icon-button" type="button" aria-label="Close shortcuts">×</button>
+    </header>
+    <div class="modal-body">
+      <dl class="shortcuts-list">
+        <dt><kbd>H</kbd></dt><dd>Toggle configuration panel</dd>
+        <dt><kbd>?</kbd></dt><dd>Show this shortcuts dialog</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Close panels and dialogs</dd>
+        <dt><kbd>← / →</kbd></dt><dd>Navigate season tabs when focused</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<div id="onboarding-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" tabindex="-1" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="modal-content onboarding-content">
+    <div class="modal-body">
+      <p class="eyebrow">Welcome</p>
+      <h2 id="onboarding-title">Your trading day, at a glance.</h2>
+      <p class="onboarding-lead">A 24-hour dial for global sessions, volatility windows, and the events that move markets.</p>
+      <ul class="onboarding-features">
+        <li><b>Venue rings</b><span>Follow 18 exchanges through their local trading hours.</span></li>
+        <li><b>Volatility track</b><span>See when to wait and when to reduce position size.</span></li>
+        <li><b>Events</b><span>Keep high-impact releases beside the clock.</span></li>
+        <li><b>Apple Watch</b><span>Export your configured dial for Clockology.</span></li>
+      </ul>
+      <div class="onboarding-actions">
+        <button id="onboarding-tour" class="btn" type="button">Show the guide</button>
+        <button id="onboarding-got-it" class="btn btn-primary" type="button">Get started</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="js/season.js"></script>
 <script src="js/clock.js"></script>
+<script src="js/chrome.js"></script>
 </body>
 </html>

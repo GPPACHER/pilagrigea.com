@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Create a legible 24-hour Market Clock watch face for Apple Watch and Clockology.">
+<title>Create Watch Face — Market Clock</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/watchface.css">
+</head>
+<body>
+<a class="skip-link" href="#watchface-config">Skip to configuration</a>
+<header id="app-header">
+  <a class="brand" href="index.html">Market Clock</a>
+  <div class="header-meta">
+    <span class="page-context">Watch Face</span>
+    <a href="index.html" class="icon-button" title="Back to clock" aria-label="Back to clock">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+  </div>
+</header>
+<main class="watchface-page">
+  <header class="watchface-header">
+    <p class="eyebrow">Clockology export</p>
+    <h1>Create Watch Face</h1>
+    <p>A focused 24-hour dial with up to six venue sessions, designed for Apple Watch.</p>
+  </header>
+
+  <div class="watchface-grid">
+    <section class="watchface-card" id="watchface-config" aria-labelledby="face-config-title" tabindex="-1">
+      <div class="section-heading">
+        <h2 id="face-config-title">Face configuration</h2>
+        <p>Fewer venues allow larger arcs and labels.</p>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="watch-model">Apple Watch model</label>
+          <select id="watch-model">
+            <option value="s6-38">Series 6/SE · 38 mm</option>
+            <option value="s6-40">Series 6/SE · 40 mm</option>
+            <option value="s6-42">Series 6/SE · 42 mm</option>
+            <option value="s6-44">Series 6/SE · 44 mm</option>
+            <option value="s7-41">Series 7/8/9 · 41 mm</option>
+            <option value="s7-45" selected>Series 7/8/9 · 45 mm</option>
+            <option value="ultra-49">Ultra/Ultra 2 · 49 mm</option>
+          </select>
+          <p class="field-help" id="model-dimensions"></p>
+        </div>
+        <div class="form-group">
+          <label for="wf-theme">Dial appearance</label>
+          <select id="wf-theme">
+            <option value="light">Cream</option>
+            <option value="dark">Black</option>
+            <option value="system">System</option>
+          </select>
+          <p class="field-help">System uses the current appearance.</p>
+        </div>
+        <div class="form-group">
+          <label for="wf-timezone">Dial timezone</label>
+          <select id="wf-timezone"></select>
+          <p class="field-help">Sessions and live hands use this frame.</p>
+        </div>
+        <div class="form-group">
+          <label for="wf-dst">Session season</label>
+          <select id="wf-dst">
+            <option value="winter">Winter · standard time</option>
+            <option value="summer">Summer · daylight time</option>
+          </select>
+          <p class="field-help">Shifts DST-observing venues by one hour.</p>
+        </div>
+      </div>
+
+      <fieldset class="venue-fieldset">
+        <legend>Venue sessions</legend>
+        <div class="venue-toolbar">
+          <span id="wf-selection-count">0 of 6 selected</span>
+          <div class="mini-actions">
+            <button type="button" id="wf-major">Major six</button>
+            <button type="button" id="wf-clear">Clear</button>
+          </div>
+        </div>
+        <div class="venue-group" id="watchface-venue-options"></div>
+        <p class="field-help" id="wf-venue-limit" aria-live="polite">Names appear on arcs wider than 40°. Short sessions remain visible without labels.</p>
+      </fieldset>
+
+      <div class="face-options">
+        <label class="check-row"><input type="checkbox" id="wf-labels" checked><span>Venue names</span></label>
+        <label class="check-row"><input type="checkbox" id="wf-minute-hand"><span>Optional minute hand</span></label>
+      </div>
+      <div class="design-note">
+        <strong>Static sessions, live time.</strong> Open states and the active-venue line are captured when you export. Only the hour and optional minute hands move in Clockology; there are no animated arcs or second hand.
+      </div>
+    </section>
+
+    <aside class="watchface-card preview-card" aria-labelledby="preview-title">
+      <div class="section-heading">
+        <h2 id="preview-title">45 mm preview</h2>
+        <p>Rendered at the selected watch’s native resolution.</p>
+      </div>
+      <div class="watch-preview-frame" id="wf-preview-frame" aria-busy="true">
+        <img id="wf-preview-image" alt="Preview of the configured 24-hour market watch face" width="396" height="484">
+      </div>
+      <p class="preview-status" id="wf-preview-status" role="status" aria-live="polite">Rendering preview…</p>
+
+      <dl class="settings-summary">
+        <div><dt>Timezone</dt><dd id="wf-tz-display">Device clock</dd></div>
+        <div><dt>Theme</dt><dd id="wf-theme-display">Cream</dd></div>
+        <div><dt>DST variant</dt><dd id="wf-dst-display">Winter</dd></div>
+        <div><dt>Venues</dt><dd id="wf-venues-count">0 selected</dd></div>
+      </dl>
+
+      <button class="btn btn-primary export-primary" id="btn-export-face" type="button">Download .clock2</button>
+      <p class="export-help" id="wf-export-status" aria-live="polite">Open the download on your iPhone and choose Open in Clockology.</p>
+
+      <ol class="import-steps">
+        <li><span>1</span>Download your configured face</li>
+        <li><span>2</span>Open it with Clockology on iPhone</li>
+        <li><span>3</span>Sync it to your Apple Watch</li>
+      </ol>
+
+      <details class="advanced-export">
+        <summary>Advanced asset package</summary>
+        <p>The same dial and hands as the native export, plus transparent PNG layers, a manifest, and assembly notes. No second hand or legacy project file.</p>
+        <div class="advanced-actions">
+          <button class="btn" id="btn-preview" type="button">Preview manifest</button>
+          <button class="btn" id="btn-export" type="button">Download ZIP</button>
+        </div>
+        <pre class="manifest-preview" id="manifest-preview" aria-live="polite">Manifest preview appears here.</pre>
+      </details>
+    </aside>
+  </div>
+</main>
+<script src="js/clock.js"></script>
+<script src="js/chrome.js"></script>
+<script src="js/watchface.js"></script>
+</body>
+</html>
